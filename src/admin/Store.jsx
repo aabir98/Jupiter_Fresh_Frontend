@@ -305,10 +305,21 @@ function Store() {
                 style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', backgroundColor: activeMainCategory === mc.id ? '#eff2ff' : 'transparent', border: activeMainCategory === mc.id ? '1px solid #bfdbfe' : '1px solid transparent' }}
                 onClick={() => setActiveMainCategory(mc.id)}
               >
-                <span style={{ fontWeight: activeMainCategory === mc.id ? 'bold' : 'normal', color: activeMainCategory === mc.id ? '#0271b9' : '#334155', fontSize: '14px' }}>
-                  {mc.name}
-                </span>
-                <div style={{ display: 'flex', gap: '4px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                  {mc.image ? (
+                    <img 
+                      src={mc.image.startsWith('/uploads') ? `${API_BASE_URL}${mc.image}` : mc.image} 
+                      alt={mc.name} 
+                      style={{ width: '24px', height: '24px', borderRadius: '4px', objectFit: 'cover', flexShrink: 0 }} 
+                    />
+                  ) : (
+                    <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#64748b', flexShrink: 0 }}>📷</div>
+                  )}
+                  <span style={{ fontWeight: activeMainCategory === mc.id ? 'bold' : 'normal', color: activeMainCategory === mc.id ? '#0271b9' : '#334155', fontSize: '14px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                    {mc.name}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: '4px', flexShrink: 0, marginLeft: '4px' }}>
                   <button onClick={(e) => { e.stopPropagation(); setEditingMainCategory(mc); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#3b82f6', padding: 0 }}>Edit</button>
                   <button onClick={(e) => { e.stopPropagation(); handleDeleteMainCategory(mc.id); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#ef4444', padding: 0 }}>Del</button>
                 </div>
@@ -343,8 +354,19 @@ function Store() {
                     style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', backgroundColor: activeCategory === c.id ? '#eff6ff' : 'transparent', border: activeCategory === c.id ? '1px solid #bfdbfe' : '1px solid transparent' }}
                     onClick={() => { setActiveCategory(c.id); setActiveSubSubcategory(null); }}
                   >
-                    <span style={{ fontWeight: activeCategory === c.id ? 'bold' : 'normal', color: activeCategory === c.id ? '#1e3a8a' : '#334155', fontSize: '14px' }}>{c.name}</span>
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                      {c.image ? (
+                        <img 
+                          src={c.image.startsWith('/uploads') ? `${API_BASE_URL}${c.image}` : c.image} 
+                          alt={c.name} 
+                          style={{ width: '24px', height: '24px', borderRadius: '4px', objectFit: 'cover', flexShrink: 0 }} 
+                        />
+                      ) : (
+                        <div style={{ width: '24px', height: '24px', borderRadius: '4px', backgroundColor: '#e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', color: '#64748b', flexShrink: 0 }}>📁</div>
+                      )}
+                      <span style={{ fontWeight: activeCategory === c.id ? 'bold' : 'normal', color: activeCategory === c.id ? '#1e3a8a' : '#334155', fontSize: '14px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{c.name}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '4px', flexShrink: 0, marginLeft: '4px' }}>
                       <button onClick={(e) => { e.stopPropagation(); setEditingCategory(c); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#3b82f6', padding: 0 }}>Edit</button>
                       <button onClick={(e) => { e.stopPropagation(); handleDeleteCategory(c.id); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#ef4444', padding: 0 }}>Del</button>
                     </div>
@@ -378,8 +400,17 @@ function Store() {
                     style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', borderRadius: '8px', cursor: 'pointer', backgroundColor: activeSubSubcategory === c.id ? '#eff6ff' : 'transparent', border: activeSubSubcategory === c.id ? '1px solid #bfdbfe' : '1px solid transparent' }}
                     onClick={() => setActiveSubSubcategory(c.id)}
                   >
-                    <span style={{ fontWeight: activeSubSubcategory === c.id ? 'bold' : 'normal', color: activeSubSubcategory === c.id ? '#1e3a8a' : '#334155', fontSize: '14px' }}>{c.name}</span>
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}>
+                      {c.image ? (
+                        <img 
+                          src={c.image.startsWith('/uploads') ? `${API_BASE_URL}${c.image}` : c.image} 
+                          alt={c.name} 
+                          style={{ width: '20px', height: '20px', borderRadius: '4px', objectFit: 'cover', flexShrink: 0 }} 
+                        />
+                      ) : null}
+                      <span style={{ fontWeight: activeSubSubcategory === c.id ? 'bold' : 'normal', color: activeSubSubcategory === c.id ? '#1e3a8a' : '#334155', fontSize: '14px', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{c.name}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: '4px', flexShrink: 0, marginLeft: '4px' }}>
                       <button onClick={(e) => { e.stopPropagation(); setEditingCategory({ ...c, isSubSub: true }); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#3b82f6', padding: 0 }}>Edit</button>
                       <button onClick={(e) => { e.stopPropagation(); handleDeleteCategory(c.id, true); }} style={{ border: 'none', background: 'none', cursor: 'pointer', fontSize: '12px', color: '#ef4444', padding: 0 }}>Del</button>
                     </div>
@@ -449,7 +480,7 @@ function Store() {
             ) : (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h3 style={{ margin: 0 }}>Products in {activeSubSubcategory ? categories.find(c => c.id === activeSubSubcategory)?.name : activeCategoryObj?.name}</h3>
+                <h3 style={{ margin: 0 }}>Products in {categories.find(c => c.id === targetCategoryId)?.name}</h3>
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                   <select 
                     value={stockFilter} 
@@ -470,7 +501,7 @@ function Store() {
               </div>
 
               {currentProducts.length === 0 ? (
-                <p style={{ color: '#64748b' }}>No products in this subcategory.</p>
+                <p style={{ color: '#64748b' }}>No products found in this category.</p>
               ) : (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
                   {currentProducts.map(p => (
@@ -507,11 +538,27 @@ function Store() {
       {/* Main Category Modal */}
       {editingMainCategory && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '300px' }}>
+          <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '320px' }}>
             <h3 style={{ margin: '0 0 16px 0' }}>{editingMainCategory.id ? 'Edit Main Category' : 'New Main Category'}</h3>
             <form onSubmit={handleSaveMainCategory}>
               <input name="name" defaultValue={editingMainCategory.name} placeholder="Main Category Name" style={{ width: '100%', padding: '8px', marginBottom: '16px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} autoFocus required />
-              <label style={{ fontSize: '12px', color: '#64748b' }}>Cover Image</label>
+              
+              <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: '6px' }}>Cover Image</label>
+              {editingMainCategory.image && (
+                <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  <img 
+                    src={editingMainCategory.image.startsWith('/uploads') ? `${API_BASE_URL}${editingMainCategory.image}` : editingMainCategory.image} 
+                    alt="Current Cover" 
+                    style={{ width: '40px', height: '40px', borderRadius: '6px', objectFit: 'cover' }} 
+                  />
+                  <div style={{ overflow: 'hidden' }}>
+                    <p style={{ margin: 0, fontSize: '11px', fontWeight: 'bold', color: '#475569' }}>Current Cover Image</p>
+                    <p style={{ margin: 0, fontSize: '11px', color: '#64748b', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      {editingMainCategory.image.split('/').pop()}
+                    </p>
+                  </div>
+                </div>
+              )}
               <input name="image" type="file" accept="image/*" style={{ width: '100%', padding: '8px', marginBottom: '16px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" onClick={() => setEditingMainCategory(null)} style={{ flex: 1, padding: '8px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>Cancel</button>
@@ -525,11 +572,27 @@ function Store() {
       {/* Subcategory Modal */}
       {editingCategory && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '300px' }}>
+          <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '320px' }}>
             <h3 style={{ margin: '0 0 16px 0' }}>{editingCategory.id ? 'Edit Subcategory' : 'New Subcategory'}</h3>
             <form onSubmit={handleSaveCategory}>
               <input name="name" defaultValue={editingCategory.name} placeholder="Subcategory Name" style={{ width: '100%', padding: '8px', marginBottom: '16px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} autoFocus required />
-              <label style={{ fontSize: '12px', color: '#64748b' }}>Subcategory Icon/Image</label>
+              
+              <label style={{ fontSize: '12px', color: '#64748b', display: 'block', marginBottom: '6px' }}>Subcategory Icon/Image</label>
+              {editingCategory.image && (
+                <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px', padding: '8px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                  <img 
+                    src={editingCategory.image.startsWith('/uploads') ? `${API_BASE_URL}${editingCategory.image}` : editingCategory.image} 
+                    alt="Current Subcategory Icon" 
+                    style={{ width: '40px', height: '40px', borderRadius: '6px', objectFit: 'cover' }} 
+                  />
+                  <div style={{ overflow: 'hidden' }}>
+                    <p style={{ margin: 0, fontSize: '11px', fontWeight: 'bold', color: '#475569' }}>Current Image</p>
+                    <p style={{ margin: 0, fontSize: '11px', color: '#64748b', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                      {editingCategory.image.split('/').pop()}
+                    </p>
+                  </div>
+                </div>
+              )}
               <input name="image" type="file" accept="image/*" style={{ width: '100%', padding: '8px', marginBottom: '16px', borderRadius: '6px', border: '1px solid #cbd5e1', boxSizing: 'border-box' }} />
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" onClick={() => setEditingCategory(null)} style={{ flex: 1, padding: '8px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}>Cancel</button>

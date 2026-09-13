@@ -1995,7 +1995,7 @@ function App() {
                         transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                         border: isSelected ? '2px solid #0271b9' : '2px solid transparent',
                         transform: isSelected ? 'translateY(-2px)' : 'translateY(0)',
-                        backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 65%), url(${block.image || block.img})`,
+                        backgroundImage: `linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.1) 65%), url(${block.image ? (block.image.startsWith('/uploads') ? `${API_BASE_URL}${block.image}` : block.image) : (block.img || '')})`,
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
                         position: 'relative',
@@ -2286,7 +2286,7 @@ function App() {
                         boxShadow: '0 2px 4px rgba(0,0,0,0.02)'
                       }}>
                         <img
-                          src={category.image}
+                          src={category.image ? (category.image.startsWith('/uploads') ? `${API_BASE_URL}${category.image}` : category.image) : '/category-icons/all.png'}
                           alt={category.name}
                           style={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }}
                         />
