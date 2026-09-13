@@ -2566,9 +2566,17 @@ function App() {
                         transition: 'all 0.25s ease'
                       }}
                     >
-                      <span style={{ fontSize: '15px' }}>
-                        {mc.name.toLowerCase() === 'fresh' ? '🥬' : mc.name.toLowerCase() === 'food' ? '🍔' : mc.name.toLowerCase() === 'fashion' ? '👕' : mc.name.toLowerCase() === 'electronics' ? '📱' : '🛍️'}
-                      </span>
+                      {mc.image ? (
+                        <img 
+                          src={mc.image.startsWith('/uploads') ? `${API_BASE_URL}${mc.image}` : mc.image} 
+                          alt={mc.name} 
+                          style={{ width: '18px', height: '18px', borderRadius: '4px', objectFit: 'cover' }} 
+                        />
+                      ) : (
+                        <span style={{ fontSize: '15px' }}>
+                          {mc.name.toLowerCase() === 'fresh' ? '🥬' : mc.name.toLowerCase() === 'food' ? '🍔' : mc.name.toLowerCase() === 'fashion' ? '👕' : mc.name.toLowerCase() === 'electronics' ? '📱' : mc.name.toLowerCase() === 'sports' ? '⚽' : mc.name.toLowerCase().includes('hard') ? '🔧' : '🛍️'}
+                        </span>
+                      )}
                       {mc.name}
                     </button>
                   ))}
