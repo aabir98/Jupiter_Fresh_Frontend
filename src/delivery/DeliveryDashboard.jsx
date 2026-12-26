@@ -35,7 +35,7 @@ export default function DeliveryDashboard({ user, orders, loading, onRefresh }) 
     return <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Loading active deliveries...</div>;
   }
 
-  const activeOrders = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
+  const activeOrders = (Array.isArray(orders) ? orders : []).filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
 
   return (
     <div>

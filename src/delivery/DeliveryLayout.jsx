@@ -53,8 +53,8 @@ export default function DeliveryLayout() {
   useEffect(() => {
     if (!deliveryUser) {
       fetch(`${API_BASE_URL}/api/hubs`)
-        .then(res => res.json())
-        .then(data => setHubs(data.filter(h => h.is_active)))
+        .then(res => (res.ok ? res.json() : []))
+        .then(data => setHubs(Array.isArray(data) ? data.filter(h => h.is_active) : []))
         .catch(err => console.error("Error fetching hubs:", err));
     }
   }, [deliveryUser]);
@@ -74,12 +74,26 @@ export default function DeliveryLayout() {
     if (!deliveryUser) return;
 
     fetch(`${API_BASE_URL}/api/delivery/orders/${deliveryUser.email}`)
-      .then(res => res.json())
+      .then(async res => {
+        if (res.status === 404) {
+          console.warn("Delivery user not found or deleted on server; clearing session.");
+          setOrders([]);
+          setLoadingOrders(false);
+          setDeliveryUser(null);
+          return null;
+        }
+        if (!res.ok) {
+          throw new Error(`Failed to fetch orders (HTTP ${res.status})`);
+        }
+        return res.json();
+      })
       .then(data => {
-        setOrders(data);
+        if (data === null) return;
+        const orderList = Array.isArray(data) ? data : [];
+        setOrders(orderList);
         setLoadingOrders(false);
 
-        const activeOrders = data.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
+        const activeOrders = orderList.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
         const currentOrderIds = new Set(activeOrders.map(o => o.id));
 
         if (prevOrderIds.current.size > 0) {
@@ -318,12 +332,13 @@ export default function DeliveryLayout() {
   };
 
   const activeTab = location.pathname.split('/').pop() || 'active';
-  const activeOrders = orders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const activeOrders = safeOrders.filter(o => o.status !== 'Delivered' && o.status !== 'Cancelled');
   const activeOrdersCount = activeOrders.length;
   const unreadOrders = activeOrders.filter(o => !viewedNotifIds.includes(o.id));
 
   // Calculate pending cash to be collected for wallet badge
-  const pendingCodCash = orders
+  const pendingCodCash = safeOrders
     .filter(o => o.status === 'Delivered' && (o.payment_method === 'COD' || o.payment_method === 'Pay on Delivery') && (!o.cash_cleared || o.cash_cleared === 0))
     .reduce((sum, o) => sum + (o.grandTotal || 0), 0);
 

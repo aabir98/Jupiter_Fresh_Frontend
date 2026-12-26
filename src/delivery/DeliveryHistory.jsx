@@ -6,7 +6,7 @@ export default function DeliveryHistory({ user, orders, loading }) {
     return <div style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>Loading history...</div>;
   }
 
-  const pastOrders = orders.filter(o => o.status === 'Delivered' || o.status === 'Cancelled');
+  const pastOrders = (Array.isArray(orders) ? orders : []).filter(o => o.status === 'Delivered' || o.status === 'Cancelled');
 
   return (
     <div>
