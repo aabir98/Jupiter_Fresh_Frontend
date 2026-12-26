@@ -914,49 +914,16 @@ function App() {
       });
 
       if (!rzpOrderRes.ok) {
-        alert("Unable to initiate online payment. Please try again.");
+        const errData = await rzpOrderRes.json().catch(() => ({}));
+        alert(errData.detail || "Unable to initiate online payment. Please try again.");
         setIsPlacingOrder(false);
         return;
       }
 
       const rzpOrderData = await rzpOrderRes.json();
-
-      // If Razorpay API keys are in test/mock mode or using placeholder keys
-      if (rzpOrderData.isMock || rzpOrderData.key === 'rzp_test_5W9Z3kK4z5Xy') {
-        const confirmTestPayment = window.confirm(
-          `[Razorpay Test Gateway]\n\nPay ₹${cartDetails.grandTotal} via ${formattedPaymentMethod}?\n\nClick OK to complete test payment.`
-        );
-
-        if (confirmTestPayment) {
-          const mockPaymentId = 'pay_test_' + Math.floor(10000000 + Math.random() * 90000000);
-          const verifyRes = await fetch(`${API_BASE_URL}/api/razorpay/verify-payment`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              razorpay_order_id: rzpOrderData.id,
-              razorpay_payment_id: mockPaymentId,
-              razorpay_signature: 'test_signature',
-              paymentMethod: formattedPaymentMethod,
-              orderData: newOrder
-            })
-          });
-
-          if (verifyRes.ok) {
-            const freshOrder = { ...newOrder, status: 'Placed', paymentStatus: 'Paid' };
-            setPlacedOrders([freshOrder, ...placedOrders]);
-            setCart({});
-            setAppliedCoupon(null);
-            setCouponCode('');
-            setSaveAddressLabel('');
-            setAddingNewAddress(false);
-            setActiveTab('orders');
-          } else {
-            alert("Payment verification failed.");
-          }
-        }
-        setIsPlacingOrder(false);
-        return;
-      }
+      const preferredRzpMethod =
+        selectedPaymentMethod === 'CARD' ? 'card' :
+          selectedPaymentMethod === 'UPI' ? 'upi' : 'netbanking';
 
       const options = {
         key: rzpOrderData.key,
@@ -1002,7 +969,8 @@ function App() {
         prefill: {
           name: deliveryDetails.name || user.name || '',
           email: user.email || '',
-          contact: deliveryDetails.phone || user.phone || ''
+          contact: deliveryDetails.phone || user.phone || '',
+          method: preferredRzpMethod
         },
         theme: {
           color: "#16a34a"
@@ -3128,14 +3096,14 @@ function App() {
                     </h3>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {/* Card Option (Disabled) */}
+                      {/* Card Option */}
                       <div
+                        onClick={() => setSelectedPaymentMethod('CARD')}
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                          padding: '12px 14px', borderRadius: '10px', cursor: 'not-allowed',
-                          border: '1px solid #e2e8f0',
-                          backgroundColor: '#f8fafc',
-                          opacity: 0.55,
+                          padding: '12px 14px', borderRadius: '10px', cursor: 'pointer',
+                          border: selectedPaymentMethod === 'CARD' ? '2px solid #16a34a' : '1px solid #e2e8f0',
+                          backgroundColor: selectedPaymentMethod === 'CARD' ? '#f0fdf4' : 'white',
                           transition: 'all 0.2s ease'
                         }}
                       >
@@ -3144,23 +3112,21 @@ function App() {
                             <CreditCard size={20} color="#0284c7" />
                           </div>
                           <div>
-                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              Pay by Card <span style={{ fontSize: '10px', backgroundColor: '#e2e8f0', color: '#64748b', padding: '2px 6px', borderRadius: '4px' }}>Unavailable</span>
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>Visa, Mastercard, RuPay & more (Razorpay)</div>
+                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>Pay by Card</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>Visa, Mastercard, RuPay & more (Razorpay)</div>
                           </div>
                         </div>
-                        <input type="radio" name="paymentMethod" disabled checked={false} style={{ width: '18px', height: '18px', cursor: 'not-allowed' }} />
+                        <input type="radio" name="paymentMethod" checked={selectedPaymentMethod === 'CARD'} onChange={() => { }} style={{ accentColor: '#16a34a', width: '18px', height: '18px', cursor: 'pointer' }} />
                       </div>
 
-                      {/* UPI Option (Disabled) */}
+                      {/* UPI Option */}
                       <div
+                        onClick={() => setSelectedPaymentMethod('UPI')}
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                          padding: '12px 14px', borderRadius: '10px', cursor: 'not-allowed',
-                          border: '1px solid #e2e8f0',
-                          backgroundColor: '#f8fafc',
-                          opacity: 0.55,
+                          padding: '12px 14px', borderRadius: '10px', cursor: 'pointer',
+                          border: selectedPaymentMethod === 'UPI' ? '2px solid #16a34a' : '1px solid #e2e8f0',
+                          backgroundColor: selectedPaymentMethod === 'UPI' ? '#f0fdf4' : 'white',
                           transition: 'all 0.2s ease'
                         }}
                       >
@@ -3169,23 +3135,21 @@ function App() {
                             <Smartphone size={20} color="#d97706" />
                           </div>
                           <div>
-                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              Pay by UPI <span style={{ fontSize: '10px', backgroundColor: '#e2e8f0', color: '#64748b', padding: '2px 6px', borderRadius: '4px' }}>Unavailable</span>
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>Google Pay, PhonePe, Paytm, BHIM</div>
+                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>Pay by UPI</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>Google Pay, PhonePe, Paytm, BHIM</div>
                           </div>
                         </div>
-                        <input type="radio" name="paymentMethod" disabled checked={false} style={{ width: '18px', height: '18px', cursor: 'not-allowed' }} />
+                        <input type="radio" name="paymentMethod" checked={selectedPaymentMethod === 'UPI'} onChange={() => { }} style={{ accentColor: '#16a34a', width: '18px', height: '18px', cursor: 'pointer' }} />
                       </div>
 
-                      {/* Netbanking Option (Disabled) */}
+                      {/* Netbanking Option */}
                       <div
+                        onClick={() => setSelectedPaymentMethod('NETBANKING')}
                         style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                          padding: '12px 14px', borderRadius: '10px', cursor: 'not-allowed',
-                          border: '1px solid #e2e8f0',
-                          backgroundColor: '#f8fafc',
-                          opacity: 0.55,
+                          padding: '12px 14px', borderRadius: '10px', cursor: 'pointer',
+                          border: selectedPaymentMethod === 'NETBANKING' ? '2px solid #16a34a' : '1px solid #e2e8f0',
+                          backgroundColor: selectedPaymentMethod === 'NETBANKING' ? '#f0fdf4' : 'white',
                           transition: 'all 0.2s ease'
                         }}
                       >
@@ -3194,13 +3158,11 @@ function App() {
                             <Building size={20} color="#475569" />
                           </div>
                           <div>
-                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              Netbanking <span style={{ fontSize: '10px', backgroundColor: '#e2e8f0', color: '#64748b', padding: '2px 6px', borderRadius: '4px' }}>Unavailable</span>
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#94a3b8' }}>All major Indian banks</div>
+                            <div style={{ fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>Netbanking</div>
+                            <div style={{ fontSize: '11px', color: '#64748b' }}>All major Indian banks</div>
                           </div>
                         </div>
-                        <input type="radio" name="paymentMethod" disabled checked={false} style={{ width: '18px', height: '18px', cursor: 'not-allowed' }} />
+                        <input type="radio" name="paymentMethod" checked={selectedPaymentMethod === 'NETBANKING'} onChange={() => { }} style={{ accentColor: '#16a34a', width: '18px', height: '18px', cursor: 'pointer' }} />
                       </div>
 
                       {/* Pay on Delivery (COD) Option */}
@@ -3258,7 +3220,7 @@ function App() {
                     disabled={isOutOfRange || isPlacingOrder}
                     style={isOutOfRange || isPlacingOrder ? { backgroundColor: '#94a3b8', cursor: 'not-allowed' } : {}}
                   >
-                    <span>{isPlacingOrder ? 'Processing...' : 'Place Order'}</span>
+                    <span>{isPlacingOrder ? 'Processing...' : (selectedPaymentMethod === 'COD' ? 'Place Order' : 'Pay & Place Order')}</span>
                     <span>₹{cartDetails.grandTotal}</span>
                   </button>
                 </div>
