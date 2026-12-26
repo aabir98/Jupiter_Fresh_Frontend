@@ -4118,7 +4118,7 @@ function App() {
                     <img
                       src={currentImgSrc}
                       alt={selectedProduct.name}
-                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       className={selectedProduct.in_stock === 0 ? 'greyed-out' : ''}
                     />
                   ) : (
