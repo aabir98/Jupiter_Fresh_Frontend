@@ -3318,13 +3318,43 @@ function App() {
                             <OrderProgressTracker order={order} />
                           )}
 
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
-                            {order.items.map((item, idx) => (
-                              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--primary)' }}>
-                                <span>{item.qty}x {item.name} {item.selectedSize && `(${item.selectedSize.toUpperCase()})`}</span>
-                                <span style={{ fontWeight: '600' }}>₹{item.currentPrice * item.qty}</span>
-                              </div>
-                            ))}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                            {order.items.map((item, idx) => {
+                              const matchedProduct = (!item.image || !item.quantity)
+                                ? allList.find(p => p.name === item.name)
+                                : null;
+                              const displayQtyLabel = (item.quantity || matchedProduct?.quantity || '').toString().trim();
+                              const rawImg = item.image || matchedProduct?.image || '';
+                              const imgSrc = rawImg?.startsWith('/uploads') ? `${API_BASE_URL}${rawImg}` : rawImg;
+                              return (
+                                <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '13px', color: 'var(--primary)' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                                    {imgSrc ? (
+                                      <img
+                                        src={imgSrc}
+                                        alt={item.name}
+                                        style={{ width: '40px', height: '40px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #e2e8f0', flexShrink: 0, backgroundColor: '#f8fafc' }}
+                                      />
+                                    ) : (
+                                      <div style={{ width: '40px', height: '40px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
+                                        <ShoppingBag size={18} />
+                                      </div>
+                                    )}
+                                    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                                      <span style={{ fontWeight: '600', color: 'var(--primary)', lineHeight: '1.3' }}>
+                                        {item.qty}x {item.name} {item.selectedSize && `(${item.selectedSize.toUpperCase()})`}
+                                      </span>
+                                      {displayQtyLabel && (
+                                        <span style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                                          {displayQtyLabel}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                  <span style={{ fontWeight: '600', flexShrink: 0 }}>₹{item.currentPrice * item.qty}</span>
+                                </div>
+                              );
+                            })}
                           </div>
 
                           <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
