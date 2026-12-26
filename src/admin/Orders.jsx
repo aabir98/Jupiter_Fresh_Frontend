@@ -6,6 +6,7 @@ import { generateInvoice } from '../utils/generateInvoice';
 function Orders() {
   const [orders, setOrders] = useState([]);
   const [hubs, setHubs] = useState([]);
+  const [productQtyMap, setProductQtyMap] = useState({});
   const [loading, setLoading] = useState(true);
   const location = useLocation();
   
@@ -34,14 +35,45 @@ function Orders() {
   useEffect(() => {
     fetchOrders();
     fetchHubs();
+    fetchProductQuantities();
 
     const handleRefresh = () => {
       fetchOrders();
       fetchHubs();
+      fetchProductQuantities();
     };
     window.addEventListener('adminDataRefresh', handleRefresh);
     return () => window.removeEventListener('adminDataRefresh', handleRefresh);
   }, []);
+
+  const fetchProductQuantities = async () => {
+    try {
+      const [productsRes, dealsRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/products`),
+        fetch(`${API_BASE_URL}/api/deals`)
+      ]);
+      const qtyMap = {};
+      if (productsRes.ok) {
+        const productsData = await productsRes.json();
+        if (Array.isArray(productsData)) {
+          productsData.forEach(p => {
+            if (p.name && p.quantity) qtyMap[p.name] = p.quantity;
+          });
+        }
+      }
+      if (dealsRes.ok) {
+        const dealsData = await dealsRes.json();
+        if (Array.isArray(dealsData)) {
+          dealsData.forEach(d => {
+            if (d.name && d.quantity && !qtyMap[d.name]) qtyMap[d.name] = d.quantity;
+          });
+        }
+      }
+      setProductQtyMap(qtyMap);
+    } catch (err) {
+      console.error('Error fetching product quantities:', err);
+    }
+  };
 
   const fetchHubs = async () => {
     try {
@@ -287,12 +319,22 @@ function Orders() {
 
                 <div style={{ marginBottom: '20px' }}>
                   <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', color: '#334155' }}>Items</h4>
-                  {order.items && order.items.map((item, idx) => (
-                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#475569', marginBottom: '4px' }}>
-                      <span>{item.qty}x {item.name}</span>
-                      <span style={{ fontWeight: '600' }}>₹{item.currentPrice * item.qty}</span>
-                    </div>
-                  ))}
+                  {order.items && order.items.map((item, idx) => {
+                    const displayQtyLabel = (item.quantity || productQtyMap[item.name] || '').toString().trim();
+                    return (
+                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: '#475569', marginBottom: '6px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                          <span>{item.qty}x {item.name}{item.selectedSize ? ` (${item.selectedSize.toUpperCase()})` : ''}</span>
+                          {displayQtyLabel && (
+                            <span style={{ fontSize: '11px', color: '#64748b', marginTop: '1px' }}>
+                              {displayQtyLabel}
+                            </span>
+                          )}
+                        </div>
+                        <span style={{ fontWeight: '600', flexShrink: 0 }}>₹{item.currentPrice * item.qty}</span>
+                      </div>
+                    );
+                  })}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', paddingTop: '8px', borderTop: '1px dashed #cbd5e1' }}>
                     <span style={{ color: '#475569', fontSize: '13px' }}>Delivery Charge</span>
                     <span style={{ fontWeight: '600', color: '#475569', fontSize: '13px' }}>₹{order.deliveryDetails?.deliveryFee || 0}</span>
