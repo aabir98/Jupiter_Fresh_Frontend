@@ -389,6 +389,21 @@ function App() {
   const [activeCategory, setActiveCategory] = useLocalStorage('activeCategory', 'All');
   const [cart, setCart] = useLocalStorage('cart', {});
   const [sizeModalProduct, setSizeModalProduct] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedDetailSize, setSelectedDetailSize] = useState('');
+  const [activeDetailImageIdx, setActiveDetailImageIdx] = useState(0);
+
+  const openProductDetails = (product) => {
+    setSelectedProduct(product);
+    setActiveDetailImageIdx(0);
+    if (product.sizes) {
+      const firstSize = product.sizes.split(',').map(s => s.trim()).filter(Boolean)[0] || '';
+      setSelectedDetailSize(firstSize);
+    } else {
+      setSelectedDetailSize('');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const [couponCode, setCouponCode] = useLocalStorage('couponCode', '');
   const [appliedCoupon, setAppliedCoupon] = useLocalStorage('appliedCoupon', null);
   const [couponError, setCouponError] = useState('');
@@ -1756,7 +1771,7 @@ function App() {
               {searchResults.map((item, idx) => {
 
                 return (
-                  <div key={idx} className={`product-card ${item.in_stock === 0 ? 'out-of-stock' : ''}`}>
+                  <div key={idx} className={`product-card ${item.in_stock === 0 ? 'out-of-stock' : ''}`} onClick={() => openProductDetails(item)} style={{ cursor: 'pointer' }}>
                     <div className="product-image-container">
                       {item.gender && (
                         <div style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: '#334155', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', zIndex: 1 }}>
@@ -1771,25 +1786,25 @@ function App() {
                       {item.in_stock !== 0 && (
                         item.sizes ? (
                           getSizedQty(item.name) > 0 ? (
-                            <div className="quantity-control">
+                            <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                               <button className="qty-btn" onClick={() => setSizeModalProduct(item)}>-</button>
                               <span className="qty-text">{getSizedQty(item.name)}</span>
                               <button className="qty-btn" onClick={() => setSizeModalProduct(item)}>+</button>
                             </div>
                           ) : (
-                            <button className="add-btn" onClick={() => setSizeModalProduct(item)}>
+                            <button className="add-btn" onClick={(e) => { e.stopPropagation(); setSizeModalProduct(item); }}>
                               <span className="plus-sign">+</span>
                             </button>
                           )
                         ) : (
                           cart[item.name] ? (
-                            <div className="quantity-control">
+                            <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                               <button className="qty-btn" onClick={() => updateCart(item.name, -1)}>-</button>
                               <span className="qty-text">{cart[item.name]}</span>
                               <button className="qty-btn" onClick={() => updateCart(item.name, 1)}>+</button>
                             </div>
                           ) : (
-                            <button className="add-btn" onClick={() => updateCart(item.name, 1)}>
+                            <button className="add-btn" onClick={(e) => { e.stopPropagation(); updateCart(item.name, 1); }}>
                               <span className="plus-sign">+</span>
                             </button>
                           )
@@ -2005,7 +2020,7 @@ function App() {
                 <div className="veggies-dropdown-section">
                   <div className="product-scroll-container">
                     {currentProductList.map((product, idx) => (
-                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`}>
+                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`} onClick={() => openProductDetails(product)} style={{ cursor: 'pointer' }}>
                         <div className="product-image-container">
                           {product.gender && (
                             <div style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: '#334155', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', zIndex: 1 }}>
@@ -2016,25 +2031,25 @@ function App() {
                           {product.in_stock !== 0 && (
                             product.sizes ? (
                               getSizedQty(product.name) > 0 ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>-</button>
                                   <span className="qty-text">{getSizedQty(product.name)}</span>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => setSizeModalProduct(product)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); setSizeModalProduct(product); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
                             ) : (
                               cart[product.name] ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, -1)}>-</button>
                                   <span className="qty-text">{cart[product.name]}</span>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, 1)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => updateCart(product.name, 1)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); updateCart(product.name, 1); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
@@ -2295,7 +2310,7 @@ function App() {
                 ) : (
                   <div className="product-scroll-container">
                     {dealsOfTheDay.map((product, idx) => (
-                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`}>
+                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`} onClick={() => openProductDetails(product)} style={{ cursor: 'pointer' }}>
                         <div className="product-image-container">
                           {product.gender && (
                             <div style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: '#334155', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', zIndex: 1 }}>
@@ -2310,25 +2325,25 @@ function App() {
                           {product.in_stock !== 0 && (
                             product.sizes ? (
                               getSizedQty(product.name) > 0 ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>-</button>
                                   <span className="qty-text">{getSizedQty(product.name)}</span>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => setSizeModalProduct(product)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); setSizeModalProduct(product); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
                             ) : (
                               cart[product.name] ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, -1)}>-</button>
                                   <span className="qty-text">{cart[product.name]}</span>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, 1)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => updateCart(product.name, 1)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); updateCart(product.name, 1); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
@@ -2698,7 +2713,7 @@ function App() {
                       return 0;
                     })
                     .map((product, idx) => (
-                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`} style={{ minWidth: 'auto', width: '100%', maxWidth: '100%', margin: 0 }}>
+                      <div key={idx} className={`product-card ${product.in_stock === 0 ? 'out-of-stock' : ''}`} onClick={() => openProductDetails(product)} style={{ minWidth: 'auto', width: '100%', maxWidth: '100%', margin: 0, cursor: 'pointer' }}>
                         <div className="product-image-container">
                           {product.gender && (
                             <div style={{ position: 'absolute', top: '8px', left: '8px', backgroundColor: '#334155', color: 'white', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase', zIndex: 1 }}>
@@ -2709,25 +2724,25 @@ function App() {
                           {product.in_stock !== 0 && (
                             product.sizes ? (
                               getSizedQty(product.name) > 0 ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>-</button>
                                   <span className="qty-text">{getSizedQty(product.name)}</span>
                                   <button className="qty-btn" onClick={() => setSizeModalProduct(product)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => setSizeModalProduct(product)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); setSizeModalProduct(product); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
                             ) : (
                               cart[product.name] ? (
-                                <div className="quantity-control">
+                                <div className="quantity-control" onClick={(e) => e.stopPropagation()}>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, -1)}>-</button>
                                   <span className="qty-text">{cart[product.name]}</span>
                                   <button className="qty-btn" onClick={() => updateCart(product.name, 1)}>+</button>
                                 </div>
                               ) : (
-                                <button className="add-btn" onClick={() => updateCart(product.name, 1)}>
+                                <button className="add-btn" onClick={(e) => { e.stopPropagation(); updateCart(product.name, 1); }}>
                                   <span className="plus-sign">+</span>
                                 </button>
                               )
@@ -4010,6 +4025,322 @@ function App() {
           </div>
         </>
       )}
+      {/* Full-Screen Product Details Page */}
+      {selectedProduct && (() => {
+        let extraImgs = [];
+        try { extraImgs = JSON.parse(selectedProduct.additional_images || '[]'); } catch (e) { extraImgs = []; }
+        const detailImages = [selectedProduct.image, ...extraImgs].filter(Boolean);
+        const currentImg = detailImages[activeDetailImageIdx] || detailImages[0] || '';
+        const currentImgSrc = currentImg?.startsWith('/uploads') ? `${API_BASE_URL}${currentImg}` : currentImg;
+        const sizeOptions = selectedProduct.sizes
+          ? selectedProduct.sizes.split(',').map(s => s.trim()).filter(Boolean)
+          : [];
+        const activeSize = sizeOptions.length > 0 ? (selectedDetailSize || sizeOptions[0]) : '';
+        const activeCartKey = activeSize ? `${selectedProduct.name}|${activeSize}` : selectedProduct.name;
+        const qtyInCart = cart[activeCartKey] || 0;
+        const discountPct = selectedProduct.cutPrice > selectedProduct.currentPrice
+          ? Math.round(Math.abs(selectedProduct.cutPrice - selectedProduct.currentPrice) / selectedProduct.cutPrice * 100)
+          : 0;
+
+        return (
+          <div style={{
+            position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+            backgroundColor: '#f8fafc', zIndex: 10050, display: 'flex', flexDirection: 'column',
+            overflow: 'hidden'
+          }}>
+            {/* Top Bar */}
+            <div style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '12px 16px', backgroundColor: '#ffffff',
+              borderBottom: '1px solid #e2e8f0', flexShrink: 0, gap: '12px'
+            }}>
+              <button
+                onClick={() => setSelectedProduct(null)}
+                aria-label="Back"
+                style={{
+                  background: '#f1f5f9', border: 'none', width: '36px', height: '36px',
+                  borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', flexShrink: 0, color: '#0f172a'
+                }}
+              >
+                <ArrowLeft size={20} />
+              </button>
+              <span style={{
+                fontSize: '15px', fontWeight: '700', color: '#0f172a',
+                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1
+              }}>
+                {selectedProduct.name}
+              </span>
+              <button
+                onClick={() => { setSelectedProduct(null); setActiveTab('cart'); }}
+                aria-label="Open Cart"
+                style={{
+                  position: 'relative', background: '#f0fdf4', border: '1px solid #bbf7d0',
+                  width: '36px', height: '36px', borderRadius: '50%',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', flexShrink: 0, color: '#16a34a'
+                }}
+              >
+                <ShoppingCart size={18} />
+                {totalCartItems > 0 && (
+                  <span style={{
+                    position: 'absolute', top: '-4px', right: '-4px',
+                    backgroundColor: '#ea580c', color: 'white', fontSize: '10px', fontWeight: '800',
+                    minWidth: '18px', height: '18px', borderRadius: '9px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 4px'
+                  }}>
+                    {totalCartItems}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div style={{ flex: 1, overflowY: 'auto', paddingBottom: '100px' }}>
+              {/* Image Gallery */}
+              <div style={{ backgroundColor: '#ffffff', padding: '16px', borderBottom: '1px solid #e2e8f0' }}>
+                <div style={{
+                  position: 'relative', width: '100%', maxWidth: '420px', margin: '0 auto',
+                  aspectRatio: '1 / 1', borderRadius: '16px', overflow: 'hidden',
+                  backgroundColor: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  border: '1px solid #e2e8f0'
+                }}>
+                  {selectedProduct.gender && (
+                    <div style={{
+                      position: 'absolute', top: '12px', left: '12px', backgroundColor: '#334155',
+                      color: 'white', padding: '4px 10px', borderRadius: '6px',
+                      fontSize: '11px', fontWeight: 'bold', textTransform: 'uppercase', zIndex: 2
+                    }}>
+                      {selectedProduct.gender}
+                    </div>
+                  )}
+                  {currentImgSrc ? (
+                    <img
+                      src={currentImgSrc}
+                      alt={selectedProduct.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      className={selectedProduct.in_stock === 0 ? 'greyed-out' : ''}
+                    />
+                  ) : (
+                    <span style={{ fontSize: '84px' }} className={selectedProduct.in_stock === 0 ? 'greyed-out' : ''}>
+                      {selectedProduct.emoji || '🛍️'}
+                    </span>
+                  )}
+                </div>
+
+                {detailImages.length > 1 && (
+                  <div style={{
+                    display: 'flex', justifyContent: 'center', gap: '10px',
+                    marginTop: '14px', overflowX: 'auto', paddingBottom: '4px'
+                  }}>
+                    {detailImages.map((img, i) => {
+                      const thumbSrc = img.startsWith('/uploads') ? `${API_BASE_URL}${img}` : img;
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => setActiveDetailImageIdx(i)}
+                          style={{
+                            width: '56px', height: '56px', padding: 0, borderRadius: '10px',
+                            overflow: 'hidden', flexShrink: 0, cursor: 'pointer',
+                            border: i === activeDetailImageIdx ? '2px solid #16a34a' : '1px solid #cbd5e1',
+                            backgroundColor: '#f8fafc'
+                          }}
+                        >
+                          <img src={thumbSrc} alt={`${selectedProduct.name} ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Product Info */}
+              <div style={{ padding: '18px 16px', backgroundColor: '#ffffff', marginTop: '8px', borderTop: '1px solid #e2e8f0', borderBottom: '1px solid #e2e8f0' }}>
+                {selectedProduct.in_stock === 0 && (
+                  <div style={{
+                    display: 'inline-block', color: '#dc2626', backgroundColor: '#fef2f2',
+                    border: '1px solid #fecaca', padding: '4px 10px', borderRadius: '6px',
+                    fontSize: '12px', fontWeight: '700', marginBottom: '10px'
+                  }}>
+                    Out of Stock · Coming Soon
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span style={{
+                      fontSize: '22px', fontWeight: '800', color: '#ffffff',
+                      backgroundColor: '#0284c7', padding: '4px 12px', borderRadius: '8px'
+                    }}>
+                      ₹{selectedProduct.currentPrice}
+                    </span>
+                    {selectedProduct.cutPrice > selectedProduct.currentPrice && (
+                      <span style={{ textDecoration: 'line-through', color: '#94a3b8', fontSize: '16px', fontWeight: '600' }}>
+                        ₹{selectedProduct.cutPrice}
+                      </span>
+                    )}
+                    {discountPct > 0 && (
+                      <span style={{
+                        color: '#c2410c', backgroundColor: '#fff2e6', border: '1px solid #ffd6b3',
+                        padding: '4px 8px', borderRadius: '6px', fontSize: '12px', fontWeight: '700'
+                      }}>
+                        {discountPct}% off
+                      </span>
+                    )}
+                  </div>
+
+                  {selectedProduct.rating && (
+                    <div style={{
+                      display: 'flex', alignItems: 'center', gap: '4px',
+                      backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0',
+                      padding: '4px 10px', borderRadius: '8px'
+                    }}>
+                      <span style={{ fontSize: '14px', color: '#15803d', fontWeight: '700' }}>{selectedProduct.rating}</span>
+                      <span style={{ fontSize: '13px' }}>⭐</span>
+                    </div>
+                  )}
+                </div>
+
+                <h2 style={{ margin: '0 0 8px 0', fontSize: '20px', fontWeight: '800', color: '#0f172a', lineHeight: '1.3' }}>
+                  {selectedProduct.name}
+                </h2>
+
+                {selectedProduct.quantity && (
+                  <div style={{
+                    fontSize: '14px', color: '#475569', lineHeight: '1.6',
+                    backgroundColor: '#f8fafc', padding: '12px 14px', borderRadius: '10px',
+                    border: '1px solid #e2e8f0', marginTop: '10px', whiteSpace: 'pre-wrap'
+                  }}>
+                    {selectedProduct.quantity}
+                  </div>
+                )}
+
+                {sizeOptions.length > 0 && (
+                  <div style={{ marginTop: '18px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#334155', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                      Select Size
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      {sizeOptions.map((sz) => {
+                        const isSelected = activeSize === sz;
+                        const szQty = cart[`${selectedProduct.name}|${sz}`] || 0;
+                        return (
+                          <button
+                            key={sz}
+                            onClick={() => setSelectedDetailSize(sz)}
+                            style={{
+                              padding: '8px 16px', borderRadius: '10px', cursor: 'pointer',
+                              fontSize: '13px', fontWeight: '700', textTransform: 'uppercase',
+                              border: isSelected ? '2px solid #16a34a' : '1px solid #cbd5e1',
+                              backgroundColor: isSelected ? '#f0fdf4' : '#ffffff',
+                              color: isSelected ? '#166534' : '#334155',
+                              display: 'flex', alignItems: 'center', gap: '6px'
+                            }}
+                          >
+                            <span>{sz}</span>
+                            {szQty > 0 && (
+                              <span style={{
+                                fontSize: '10px', backgroundColor: '#16a34a', color: 'white',
+                                borderRadius: '999px', padding: '1px 6px', fontWeight: '800'
+                              }}>
+                                {szQty}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sticky Bottom Bar: Add to Cart + Shop More */}
+            <div style={{
+              position: 'fixed', left: 0, right: 0, bottom: 0,
+              backgroundColor: '#ffffff', borderTop: '1px solid #e2e8f0',
+              padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '12px',
+              boxShadow: '0 -4px 12px rgba(15, 23, 42, 0.08)', zIndex: 10051
+            }}>
+              {selectedProduct.in_stock === 0 ? (
+                <button
+                  disabled
+                  style={{
+                    flex: 1, height: '46px', borderRadius: '12px', border: 'none',
+                    backgroundColor: '#cbd5e1', color: '#64748b',
+                    fontSize: '15px', fontWeight: '700', cursor: 'not-allowed'
+                  }}
+                >
+                  Out of Stock
+                </button>
+              ) : qtyInCart > 0 ? (
+                <div style={{
+                  flex: 1, height: '46px', borderRadius: '12px',
+                  backgroundColor: '#16a34a', color: '#ffffff',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  padding: '0 10px', fontWeight: '700', fontSize: '16px'
+                }}>
+                  <button
+                    onClick={() => updateCart(selectedProduct.name, -1, activeSize || undefined)}
+                    style={{
+                      width: '32px', height: '32px', borderRadius: '8px', border: 'none',
+                      backgroundColor: 'rgba(255,255,255,0.2)', color: 'white',
+                      fontSize: '20px', fontWeight: '800', cursor: 'pointer',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center'
+                    }}
+                  >
+                    -
+                  </button>
+                  <span>{qtyInCart} in Cart</span>
+                  <button
+                    onClick={() => updateCart(selectedProduct.name, 1, activeSize || undefined)}
+                    style={{
+                      width: '32px', height: '32px', borderRadius: '8px', border: 'none',
+                      backgroundColor: 'rgba(255,255,255,0.2)', color: 'white',
+                      fontSize: '20px', fontWeight: '800', cursor: 'pointer',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center'
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => updateCart(selectedProduct.name, 1, activeSize || undefined)}
+                  style={{
+                    flex: 1, height: '46px', borderRadius: '12px', border: 'none',
+                    backgroundColor: '#16a34a', color: '#ffffff',
+                    fontSize: '15px', fontWeight: '700', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+                  }}
+                >
+                  <ShoppingCart size={18} />
+                  <span>Add to Cart</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => {
+                  setSelectedProduct(null);
+                  setSearchQuery('');
+                  setActiveTab('home');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                style={{
+                  flex: 1, height: '46px', borderRadius: '12px',
+                  border: '2px solid #0284c7', backgroundColor: '#f0f9ff', color: '#0369a1',
+                  fontSize: '15px', fontWeight: '700', cursor: 'pointer',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+                }}
+              >
+                <Home size={18} />
+                <span>Shop More</span>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {sizeModalProduct && (
         <div 
           style={{ 
