@@ -132,6 +132,34 @@ function Orders() {
     }
   };
 
+  const handleMarkDelivered = async (orderId) => {
+    if (!window.confirm(`Mark Order #${orderId} as Delivered?\n\nThis bypasses the customer PIN check, frees the assigned delivery partner, and automatically assigns the next queued hub order (if any).`)) {
+      return;
+    }
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Delivered', admin_override: true })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const extra = data.reassigned_order_id
+          ? `\n\nQueued order #${data.reassigned_order_id} has been auto-assigned.`
+          : '';
+        alert(`Order #${orderId} marked as Delivered.${extra}`);
+        fetchOrders();
+        window.dispatchEvent(new Event('adminDataRefresh'));
+      } else {
+        const err = await response.json().catch(() => ({}));
+        alert(err.detail || "Failed to mark order as delivered.");
+      }
+    } catch (error) {
+      console.error("Error marking order as delivered:", error);
+      alert("Network error. Please try again.");
+    }
+  };
+
   const deleteOrder = async (orderId) => {
     if (window.confirm("Are you sure you want to permanently delete this order?")) {
       try {
@@ -393,7 +421,15 @@ function Orders() {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
+                  {order.status !== 'Delivered' && order.status !== 'Cancelled' && (
+                    <button 
+                      onClick={() => handleMarkDelivered(order.id)}
+                      style={{ flex: 1, backgroundColor: '#16a34a', color: 'white', border: 'none', padding: '10px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.2s' }}
+                    >
+                      Mark as Delivered
+                    </button>
+                  )}
                   {order.status === 'Delivered' && (
                     <button 
                       onClick={() => generateInvoice(order)}

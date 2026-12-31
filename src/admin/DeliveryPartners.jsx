@@ -55,10 +55,18 @@ function DeliveryPartners() {
       if (activeRes.ok) {
         const activeData = await activeRes.json();
         setPartners(activeData);
+        setSelectedPartner(prev => {
+          if (!prev) return null;
+          return activeData.find(p => p.id === prev.id) || prev;
+        });
       }
       if (blacklistedRes.ok) {
         const blacklistedData = await blacklistedRes.json();
         setBlacklistedPartners(blacklistedData);
+        setSelectedPartner(prev => {
+          if (!prev) return null;
+          return blacklistedData.find(p => p.id === prev.id) || prev;
+        });
       }
     } catch (error) {
       console.error("Error fetching performance:", error);
@@ -117,6 +125,34 @@ function DeliveryPartners() {
         console.error("Error clearing payment:", error);
         alert("Network error clearing payment.");
       }
+    }
+  };
+
+  const markOrderDelivered = async (orderId, partnerName) => {
+    if (!window.confirm(`Mark Order #${orderId} as Delivered for ${partnerName}?\n\nThis bypasses the customer PIN check, frees the partner, and automatically assigns the next queued hub order (if any).`)) {
+      return;
+    }
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Delivered', admin_override: true })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const extra = data.reassigned_order_id
+          ? `\n\nQueued order #${data.reassigned_order_id} has been auto-assigned to ${partnerName}.`
+          : `\n\n${partnerName} is now free for new deliveries.`;
+        alert(`Order #${orderId} marked as Delivered.${extra}`);
+        await fetchPerformance();
+        window.dispatchEvent(new Event('adminDataRefresh'));
+      } else {
+        const err = await response.json().catch(() => ({}));
+        alert(err.detail || "Failed to mark order as delivered.");
+      }
+    } catch (error) {
+      console.error("Error marking order as delivered:", error);
+      alert("Network error marking order as delivered.");
     }
   };
 
@@ -419,9 +455,34 @@ function DeliveryPartners() {
                 <div style={{ padding: '12px', backgroundColor: '#f1f5f9', color: '#475569', borderRadius: '6px', fontSize: '13px' }}>No active orders. Partner is free.</div>
               ) : (
                 selectedPartner.active_orders.map(order => (
-                  <div key={order.id} style={{ padding: '12px', backgroundColor: '#fff7ed', border: '1px solid #ffedd5', borderRadius: '6px', marginBottom: '8px' }}>
-                    <div style={{ fontWeight: 'bold', color: '#c2410c', fontSize: '14px', marginBottom: '4px' }}>Order #{order.id}</div>
-                    <div style={{ fontSize: '13px', color: '#9a3412' }}>Status: {order.status}</div>
+                  <div key={order.id} style={{ padding: '12px', backgroundColor: '#fff7ed', border: '1px solid #ffedd5', borderRadius: '6px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <div>
+                      <div style={{ fontWeight: 'bold', color: '#c2410c', fontSize: '14px', marginBottom: '4px' }}>Order #{order.id}</div>
+                      <div style={{ fontSize: '13px', color: '#9a3412' }}>
+                        Status: <strong>{order.status || 'Placed'}</strong>
+                        {order.grandTotal !== undefined && order.grandTotal !== null ? ` • ₹${order.grandTotal}` : ''}
+                        {order.payment_method ? ` • ${order.payment_method}` : ''}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => markOrderDelivered(order.id, selectedPartner.name)}
+                      style={{
+                        backgroundColor: '#16a34a',
+                        color: 'white',
+                        border: 'none',
+                        padding: '8px 14px',
+                        borderRadius: '6px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      <CheckCircle size={15} /> Mark as Delivered
+                    </button>
                   </div>
                 ))
               )}
